@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Data Tracking System</title>
+    <style>
+        /* All your CSS remains the same */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .controls {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .date-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .date-selector input {
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0056b3;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #212529;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .student-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .student-card {
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            background: white;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .student-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: #6c757d;
+            transition: background 0.3s ease;
+        }
+
+        .student-card.group-1::before { background: #28a745; }
+        .student-card.group-2::before { background: #17a2b8; }
+        .student-card.group-3::before { background: #ffc107; }
+        .student-card.group-4::before { background: #fd7e14; }
+        .student-card.group-5::before { background: #dc3545; }
+        .student-card.group-6::before { background: #6f42c1; }
+
+        .student-card:hover {
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            transform: translateY(-5px);
+        }
+
+        .student-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .student-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .group-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .performance-section {
+            margin: 15px 0;
+        }
+
+        .performance-title {
+            font-weight: 600;
+            color: #495057;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .performance-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .performance-item {
+            text-align: center;
+            padding: 8px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+
+        .performance-item:hover {
+            transform: scale(1.05);
+        }
+
+        .performance-item.correct {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+
+        .performance-item.partial {
+            background: #fff3cd;
+            border-color: #ffc107;
+            color: #856404;
+        }
+
+        .performance-item.incorrect {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .performance-item.not-attempted {
+            background: #e9ecef;
+            color: #6c757d;
+        }
+
+        .notes-section {
+            margin-top: 15px;
+        }
+
+        .notes-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 6px;
+            font-size: 14px;
+            resize: vertical;
+            min-height: 60px;
+        }
+
+        .group-legend {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .legend-title {
+            font-size: 1.2em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #2c3e50;
+        }
+
+        .legend-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .legend-text {
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .stats-panel {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .stat-label {
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .add-student-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: #007bff;
+            color: white;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+            transition: all 0.3s ease;
+        }
+
+        .add-student-btn:hover {
+            transform: scale(1.1);
+            background: #0056b3;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+
+        .class-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .class-selector select {
+            padding: 8px 12px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .class-management {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .student-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 5px;
+            margin-top: 10px;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        @media (max-width: 768px) {
+            .student-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .controls, .add-student-btn {
+                display: none;
+            }
+            
+            .container {
+                box-shadow: none;
+                border-radius: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Student Data Tracking System</h1>
+            <p>Monitor Exit Tickets, Warm-ups & Independent Practice for Smart Grouping</p>
+        </div>
+
+        <div class="controls">
+            <div class="date-selector">
+                <label for="currentDate">📅 Date:</label>
+                <input type="date" id="currentDate" onchange="updateDate()">
+                <button class="btn btn-primary" onclick="generateGroups()">🔄 Generate Groups</button>
+            </div>
+            <div>
+                <button class="btn btn-success" onclick="exportData()">📥 Export Data</button>
+                <button class="btn btn-warning" onclick="printReport()">🖨️ Print Report</button>
+                <button class="btn btn-info" onclick="openClassModal()">🏫 Manage Classes</button>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="class-selector">
+                <label for="classSelect">📚 Class:</label>
+                <select id="classSelect" onchange="changeClass()">
+                    <!-- Options will be populated dynamically -->
+                </select>
+            </div>
+
+            <div class="stats-panel">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalStudents">0</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="avgScore">0%</div>
+                    <div class="stat-label">Class Average</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="needHelp">0</div>
+                    <div class="stat-label">Need Extra Help</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="reteachNeeded">0</div>
+                    <div class="stat-label">Reteach Needed</div>
+                </div>
+            </div>
+
+            <div class="group-legend">
+                <div class="legend-title">🎯 Group Information</div>
+                <div class="legend-items">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #28a745;"></div>
+                        <div class="legend-text"><strong>Group 1:</strong> Heterogeneous - Mixed levels</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #17a2b8;"></div>
+                        <div class="legend-text"><strong>Group 2:</strong> Heterogeneous - Mixed levels</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #ffc107;"></div>
+                        <div class="legend-text"><strong>Group 3:</strong> Heterogeneous - Mixed levels</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #fd7e14;"></div>
+                        <div class="legend-text"><strong>Group 4:</strong> Heterogeneous - Mixed levels</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #dc3545;"></div>
+                        <div class="legend-text"><strong>Group 5:</strong> Homogeneous - Teacher small group (struggling)</div>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #6f42c1;"></div>
+                        <div class="legend-text"><strong>Group 6:</strong> Homogeneous - Teacher small group (advanced)</div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="studentGrid" class="student-grid">
+                <!-- Student cards will be dynamically generated here -->
+            </div>
+        </div>
+    </div>
+
+    <button class="add-student-btn" onclick="openStudentModal()">+</button>
+
+    <!-- Student Modal -->
+    <div id="studentModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeStudentModal()">&times;</span>
+            <h2>➕ Add New Student</h2>
+            <div class="form-group">
+                <label for="studentName">Student Name:</label>
+                <input type="text" id="studentName" placeholder="Enter student name">
+            </div>
+            <div class="form-group">
+                <label for="studentClass">Class:</label>
+                <select id="studentClass">
+                    <!-- Options will be populated dynamically -->
+                </select>
+            </div>
+            <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+        </div>
+    </div>
+
+    <!-- Class Management Modal -->
+    <div id="classModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeClassModal()">&times;</span>
+            <h2>🏫 Manage Classes</h2>
+            <div class="form-group">
+                <label for="newClassName">New Class Name:</label>
+                <input type="text" id="newClassName" placeholder="Enter class name">
+            </div>
+            <div class="form-group">
+                <label for="newClassSubject">Subject:</label>
+                <input type="text" id="newClassSubject" placeholder="Enter subject">
+            </div>
+            <button class="btn btn-primary" onclick="addClass()">Add Class</button>
+            
+            <div style="margin-top: 20px;">
+                <h3>Existing Classes</h3>
+                <div id="classList">
+                    <!-- Class list will be dynamically generated here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize data
+        let students = {};
+        let classes = {};
+        let currentDate = new Date().toISOString().split('T')[0];
+        let currentClass = '';
+        let nextStudentId = 1;
+
+        // Initialize the app
+        function init() {
+            document.getElementById('currentDate').value = currentDate;
+            loadClasses();
+            loadStudents();
+            updateClassSelector();
+            renderStudents();
+            updateStats();
+        }
+
+        // Load classes from localStorage
+        function loadClasses() {
+            const savedClasses = localStorage.getItem('classes');
+            if (savedClasses) {
+                classes = JSON.parse(savedClasses);
+            } else {
+                // Add default classes
+                classes = {
+                    'period1': { name: 'Period 1', subject: 'Math' },
+                    'period2': { name: 'Period 2', subject: 'ELA' },
+                    'period3': { name: 'Period 3', subject: 'Science' },
+                    'period4': { name: 'Period 4', subject: 'Social Studies' }
+                };
+                saveClasses();
+            }
+            
+            // Set current class to first available class
+            currentClass = Object.keys(classes)[0];
+        }
+
+        // Save classes to localStorage
+        function saveClasses() {
+            localStorage.setItem('classes', JSON.stringify(classes));
+        }
+
+        // Update class selector dropdown
+        function updateClassSelector() {
+            const classSelect = document.getElementById('classSelect');
+            const studentClassSelect = document.getElementById('studentClass');
+            
+            classSelect.innerHTML = '';
+            studentClassSelect.innerHTML = '';
+            
+            for (const classId in classes) {
+                const option = document.createElement('option');
+                option.value = classId;
+                option.textContent = `${classes[classId].name} - ${classes[classId].subject}`;
+                classSelect.appendChild(option);
+                
+                const studentOption = document.createElement('option');
+                studentOption.value = classId;
+                studentOption.textContent = `${classes[classId].name} - ${classes[classId].subject}`;
+                studentClassSelect.appendChild(studentOption);
+            }
+            
+            // Set current selection
+            if (currentClass && classes[currentClass]) {
+                classSelect.value = currentClass;
+            }
+        }
+
+        // Load students from localStorage
+        function loadStudents() {
+            const savedStudents = localStorage.getItem('students');
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+                
+                // Calculate next available student ID
+                let maxId = 0;
+                for (const classId in students) {
+                    if (students[classId]) {
+                        students[classId].forEach(student => {
+                            if (student.id > maxId) maxId = student.id;
+                        });
+                    }
+                }
+                nextStudentId = maxId + 1;
+            } else {
+                // Initialize empty student arrays for all classes
+                students = {};
+                for (const classId in classes) {
+                    students[classId] = [];
+                }
+                
+                // Add sample students for demonstration
+                const sampleStudent1 = createNewStudent("Emma Johnson", "period1");
+                sampleStudent1.data[currentDate] = {
+                    exitTicket: ['correct', 'correct', 'partial'],
+                    warmUp: ['correct', 'partial', 'correct'],
+                    independentPractice: ['correct', 'correct', 'correct'],
+                    notes: "Strong understanding of concepts"
+                };
+                sampleStudent1.currentGroup = 1;
+                
+                const sampleStudent2 = createNewStudent("Michael Chen", "period1");
+                sampleStudent2.data[currentDate] = {
+                    exitTicket: ['incorrect', 'partial', 'incorrect'],
+                    warmUp: ['partial', 'incorrect', 'partial'],
+                    independentPractice: ['partial', 'incorrect', 'partial'],
+                    notes: "Needs extra support with multiplication"
+                };
+                sampleStudent2.currentGroup = 5;
+                
+                const sampleStudent3 = createNewStudent("Sofia Rodriguez", "period2");
+                sampleStudent3.data[currentDate] = {
+                    exitTicket: ['correct', 'correct', 'correct'],
+                    warmUp: ['correct', 'correct', 'correct'],
+                    independentPractice: ['correct', 'correct', 'correct'],
+                    notes: "Excellent performance, ready for enrichment"
+                };
+                sampleStudent3.currentGroup = 6;
+                
+                students['period1'].push(sampleStudent1, sampleStudent2);
+                students['period2'].push(sampleStudent3);
+                
+                saveStudents();
+            }
+            
+            // Ensure all classes have student arrays
+            for (const classId in classes) {
+                if (!students[classId]) {
+                    students[classId] = [];
+                }
+            }
+        }
+
+        // Create a new student object
+        function createNewStudent(name, classId) {
+            return {
+                id: nextStudentId++,
+                name: name,
+                data: {
+                    [currentDate]: {
+                        exitTicket: ['not-attempted', 'not-attempted', 'not-attempted'],
+                        warmUp: ['not-attempted', 'not-attempted', 'not-attempted'],
+                        independentPractice: ['not-attempted', 'not-attempted', 'not-attempted'],
+                        notes: ''
+                    }
+                },
+                currentGroup: Math.floor(Math.random() * 4) + 1
+            };
+        }
+
+        // Save students to localStorage
+        function saveStudents() {
+            localStorage.setItem('students', JSON.stringify(students));
+        }
+
+        // Change current class
+        function changeClass() {
+            currentClass = document.getElementById('classSelect').value;
+            renderStudents();
+            updateStats();
+        }
+
+        // Render student cards
+        function renderStudents() {
+            const grid = document.getElementById('studentGrid');
+            grid.innerHTML = '';
+
+            if (!students[currentClass]) {
+                students[currentClass] = [];
+                saveStudents();
+            }
+
+            students[currentClass].forEach(student => {
+                const card = createStudentCard(student);
+                grid.appendChild(card);
+            });
+        }
+
+        // Create student card
+        function createStudentCard(student) {
+            const card = document.createElement('div');
+            card.className = `student-card group-${student.currentGroup}`;
+            
+            const todayData = student.data[currentDate] || {
+                exitTicket: ['not-attempted', 'not-attempted', 'not-attempted'],
+                warmUp: ['not-attempted', 'not-attempted', 'not-attempted'],
+                independentPractice: ['not-attempted', 'not-attempted', 'not-attempted'],
+                notes: ''
+            };
+
+            card.innerHTML = `
+                <div class="student-header">
+                    <div class="student-name">${student.name}</div>
+                    <div class="group-badge" style="background: ${getGroupColor(student.currentGroup)}">Group ${student.currentGroup}</div>
+                </div>
+                
+                <div class="performance-section">
+                    <div class="performance-title">📝 Exit Ticket</div>
+                    <div class="performance-grid">
+                        ${createPerformanceItems(todayData.exitTicket, student.id, 'exitTicket')}
+                    </div>
+                </div>
+
+                <div class="performance-section">
+                    <div class="performance-title">🔥 Warm Up</div>
+                    <div class="performance-grid">
+                        ${createPerformanceItems(todayData.warmUp, student.id, 'warmUp')}
+                    </div>
+                </div>
+
+                <div class="performance-section">
+                    <div class="performance-title">📚 Independent Practice</div>
+                    <div class="performance-grid">
+                        ${createPerformanceItems(todayData.independentPractice, student.id, 'independentPractice')}
+                    </div>
+                </div>
+
+                <div class="notes-section">
+                    <div class="performance-title">📋 Notes:</div>
+                    <textarea class="notes-input" 
+                              placeholder="Add notes about student performance..." 
+                              onchange="updateNotes(${student.id}, this.value)">${todayData.notes}</textarea>
+                </div>
+                
+                <div class="student-actions">
+                    <button class="delete-btn" onclick="removeStudent(${student.id})">🗑️ Remove</button>
+                </div>
+            `;
+
+            return card;
+        }
+
+        // Create performance items
+        function createPerformanceItems(performance, studentId, type) {
+            const statuses = ['correct', 'partial', 'incorrect', 'not-attempted'];
+            const icons = { correct: '✅', partial: '⚠️', incorrect: '❌', 'not-attempted': '⭕' };
+            
+            return performance.map((status, index) => `
+                <div class="performance-item ${status}" 
+                     onclick="cyclePerformance(${studentId}, '${type}', ${index})">
+                    ${icons[status]}
+                </div>
+            `).join('');
+        }
+
+        // Cycle through performance statuses
+        function cyclePerformance(studentId, type, index) {
+            if (!students[currentClass]) return;
+            
+            const student = students[currentClass].find(s => s.id === studentId);
+            if (!student) return;
+
+            const statuses = ['not-attempted', 'correct', 'partial', 'incorrect'];
+            
+            if (!student.data[currentDate]) {
+                student.data[currentDate] = {
+                    exitTicket: ['not-attempted', 'not-attempted', 'not-attempted'],
+                    warmUp: ['not-attempted', 'not-attempted', 'not-attempted'],
+                    independentPractice: ['not-attempted', 'not-attempted', 'not-attempted'],
+                    notes: ''
+                };
+            }
+
+            const currentStatus = student.data[currentDate][type][index];
+            const currentIndex = statuses.indexOf(currentStatus);
+            const nextIndex = (currentIndex + 1) % statuses.length;
+            student.data[currentDate][type][index] = statuses[nextIndex];
+
+            saveStudents();
+            renderStudents();
+            updateStats();
+        }
+
+        // Update notes
+        function updateNotes(studentId, notes) {
+            if (!students[currentClass]) return;
+            
+            const student = students[currentClass].find(s => s.id === studentId);
+            if (!student) return;
+
+            if (!student.data[currentDate]) {
+                student.data[currentDate] = {
+                    exitTicket: ['not-attempted', 'not-attempted', 'not-attempted'],
+                    warmUp: ['not-attempted', 'not-attempted', 'not-attempted'],
+                    independentPractice: ['not-attempted', 'not-attempted', 'not-attempted'],
+                    notes: ''
+                };
+            }
+
+            student.data[currentDate].notes = notes;
+            saveStudents();
+        }
+
+        // Generate groups based on performance
+        function generateGroups() {
+            if (!students[currentClass]) return;
+            
+            students[currentClass].forEach(student => {
+                const todayData = student.data[currentDate];
+                if (!todayData) {
+                    student.currentGroup = Math.floor(Math.random() * 4) + 1;
+                    return;
+                }
+
+                const allPerformance = [
+                    ...todayData.exitTicket,
+                    ...todayData.warmUp,
+                    ...todayData.independentPractice
+                ];
+
+                const score = calculatePerformanceScore(allPerformance);
+
+                if (score >= 85) {
+                    student.currentGroup = 6; // Advanced homogeneous
+                } else if (score < 50) {
+                    student.currentGroup = 5; // Struggling homogeneous
+                } else {
+                    student.currentGroup = Math.floor(Math.random() * 4) + 1; // Heterogeneous
+                }
+            });
+
+            saveStudents();
+            renderStudents();
+            updateStats();
+        }
+
+        // Calculate performance score
+        function calculatePerformanceScore(performance) {
+            const points = { correct: 3, partial: 2, incorrect: 1, 'not-attempted': 0 };
+            const maxScore = performance.length * 3;
+            const currentScore = performance.reduce((sum, status) => sum + points[status], 0);
+            return Math.round((currentScore / maxScore) * 100);
+        }
+
+        // Get group color
+        function getGroupColor(group) {
+            const colors = {
+                1: '#28a745',
+                2: '#17a2b8', 
+                3: '#ffc107',
+                4: '#fd7e14',
+                5: '#dc3545',
+                6: '#6f42c1'
+            };
+            return colors[group] || '#6c757d';
+        }
+
+        // Update statistics
+        function updateStats() {
+            if (!students[currentClass]) {
+                students[currentClass] = [];
+                saveStudents();
+            }
+            
+            const totalStudents = students[currentClass].length;
+            let totalScore = 0;
+            let needHelpCount = 0;
+            let reteachCount = 0;
+
+            students[currentClass].forEach(student => {
+                const todayData = student.data[currentDate];
+                if (todayData) {
+                    const allPerformance = [
+                        ...todayData.exitTicket,
+                        ...todayData.warmUp,
+                        ...todayData.independentPractice
+                    ];
+                    const score = calculatePerformanceScore(allPerformance);
+                    totalScore += score;
+
+                    if (score < 60) needHelpCount++;
+                    if (score < 50) reteachCount++;
+                }
+            });
+
+            const avgScore = totalStudents > 0 ? Math.round(totalScore / totalStudents) : 0;
+
+            document.getElementById('totalStudents').textContent = totalStudents;
+            document.getElementById('avgScore').textContent = avgScore + '%';
+            document.getElementById('needHelp').textContent = needHelpCount;
+            document.getElementById('reteachNeeded').textContent = reteachCount;
+        }
+
+        // Update date
+        function updateDate() {
+            currentDate = document.getElementById('currentDate').value;
+            renderStudents();
+            updateStats();
+        }
+
+        // Student Modal functions
+        function openStudentModal() {
+            document.getElementById('studentModal').style.display = 'block';
+        }
+
+        function closeStudentModal() {
+            document.getElementById('studentModal').style.display = 'none';
+            document.getElementById('studentName').value = '';
+        }
+
+        // Add new student
+        function addStudent() {
+            const name = document.getElementById('studentName').value.trim();
+            const studentClass = document.getElementById('studentClass').value;
+            
+            if (!name) {
+                alert("Please enter a student name.");
+                return;
+            }
+
+            const newStudent = createNewStudent(name, studentClass);
+            
+            if (!students[studentClass]) {
+                students[studentClass] = [];
+            }
+            
+            students[studentClass].push(newStudent);
+            saveStudents();
+            
+            // If we added to the current class, refresh the display
+            if (studentClass === currentClass) {
+                renderStudents();
+                updateStats();
+            }
+            
+            closeStudentModal();
+        }
+
+        // Remove student
+        function removeStudent(studentId) {
+            if (!students[currentClass]) return;
+            
+            if (confirm("Are you sure you want to remove this student?")) {
+                students[currentClass] = students[currentClass].filter(s => s.id !== studentId);
+                saveStudents();
+                renderStudents();
+                updateStats();
+            }
+        }
+
+        // Class Management Modal functions
+        function openClassModal() {
+            document.getElementById('classModal').style.display = 'block';
+            renderClassList();
+        }
+
+        function closeClassModal() {
+            document.getElementById('classModal').style.display = 'none';
+            document.getElementById('newClassName').value = '';
+            document.getElementById('newClassSubject').value = '';
+        }
+
+        // Add new class
+        function addClass() {
+            const className = document.getElementById('newClassName').value.trim();
+            const subject = document.getElementById('newClassSubject').value.trim();
+            
+            if (!className || !subject) {
+                alert("Please enter both a class name and subject.");
+                return;
+            }
+
+            // Generate a unique ID for the class
+            const classId = 'class_' + Date.now();
+            classes[classId] = { name: className, subject: subject };
+            
+            // Initialize empty student list for the new class
+            if (!students[classId]) {
+                students[classId] = [];
+            }
+            
+            saveClasses();
+            saveStudents();
+            updateClassSelector();
+            renderClassList();
+            
+            document.getElementById('newClassName').value = '';
+            document.getElementById('newClassSubject').value = '';
+        }
+
+        // Remove class
+        function removeClass(classId) {
+            if (Object.keys(classes).length <= 1) {
+                alert("You must have at least one class.");
+                return;
+            }
+            
+            if (confirm("Are you sure you want to remove this class? All student data for this class will be lost.")) {
+                delete classes[classId];
+                delete students[classId];
+                
+                // If we're currently viewing the deleted class, switch to another one
+                if (currentClass === classId) {
+                    currentClass = Object.keys(classes)[0];
+                }
+                
+                saveClasses();
+                saveStudents();
+                updateClassSelector();
+                renderClassList();
+                renderStudents();
+                updateStats();
+            }
+        }
+
+        // Render class list in the class management modal
+        function renderClassList() {
+            const classList = document.getElementById('classList');
+            classList.innerHTML = '';
+            
+            for (const classId in classes) {
+                const classItem = document.createElement('div');
+                classItem.className = 'student-card';
+                classItem.innerHTML = `
+                    <div class="student-header">
+                        <div class="student-name">${classes[classId].name} - ${classes[classId].subject}</div>
+                        <div>${students[classId] ? students[classId].length : 0} students</div>
+                    </div>
+                    <div class="student-actions">
+                        <button class="delete-btn" onclick="removeClass('${classId}')">🗑️ Remove</button>
+                    </div>
+                `;
+                classList.appendChild(classItem);
+            }
+        }
+
+        // Export data
+        function exportData() {
+            const dataStr = JSON.stringify({classes, students}, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `student_data_${currentDate}.json`;
+            link.click();
+        }
+
+        // Print report
+        function printReport() {
+            window.print();
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const studentModal = document.getElementById('studentModal');
+            const classModal = document.getElementById('classModal');
+            
+            if (event.target === studentModal) {
+                closeStudentModal();
+            }
+            if (event.target === classModal) {
+                closeClassModal();
+            }
+        }
+
+        // Initialize app when page loads
+        window.onload = init;
+    </script>
+</body>
+</html>
